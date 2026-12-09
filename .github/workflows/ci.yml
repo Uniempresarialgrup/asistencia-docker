@@ -4,6 +4,7 @@ on:
   push:
     branches:
       main
+      Miguel-Front
 
 jobs:
   # build-backend:
