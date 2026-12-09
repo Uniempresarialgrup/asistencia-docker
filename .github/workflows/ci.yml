@@ -3,8 +3,8 @@ name: Build and publish asistencia images
 on:
   push:
     branches:
-      main
-      Miguel-Front
+      - main
+      - Miguel-Front
 
 jobs:
   # build-backend:
