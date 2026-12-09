@@ -18,7 +18,7 @@ services:
       - data
 
   backend:
-    image: alejandroyei/node-asistencia:latest
+    image: miguelangel10/node-asistencia:latest
     build:
       context: ./backend
       dockerfile: Dockerfile
@@ -40,7 +40,7 @@ services:
       - data
 
   frontend:
-    image: alejandroyei/angular-asistencia:latest
+    image: miguelangel10/angular-asistencia:latest
     build:
       context: ./frontend
       dockerfile: Dockerfile
