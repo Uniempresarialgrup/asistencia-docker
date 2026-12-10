@@ -150,18 +150,20 @@ jobs:
 
   
   deploy-frontend:
-    name: Desplegar frontend
-    needs: build-frontend
-    runs-on: self-hosted
-
-    steps:
-      - name: Descargar repositorio
-        uses: actions/checkout@v7
-
-      - name: Actualizar contenedor frontend
-        shell: powershell
-        run: |
-          docker compose pull frontend
-          docker compose up -d --no-deps frontend
+    - name: Diagnosticar Docker en GitHub Actions
+      shell: powershell
+      run: |
+        Write-Host "USUARIO"
+        whoam 
+        Write-Host "PERFIL"
+        Write-Host $env:USERPROFIL  
+        Write-Host "RUTA DE DOCKER"
+        where.exe docke 
+        Write-Host "COMPLEMENTO COMPOSE"
+        Test-Path "$env:USERPROFILE\.docker\cli-plugins\docker-compose.exe  
+        Write-Host "VERSION DOCKER"
+        docker --versio 
+        Write-Host "VERSION COMPOSE"
+        docker compose version
 
 
