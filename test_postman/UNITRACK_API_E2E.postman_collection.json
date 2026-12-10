@@ -1,0 +1,617 @@
+﻿{
+  "info": {
+    "name": "UNITRACK - Suite Automatizada API E2E",
+    "description": "Pruebas automatizadas de API REST (Auth, RBAC, Catálogos, CRUD y Flujos Académicos) para UNITRACK.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01. Autenticación y Usuarios",
+      "item": [
+        {
+          "name": "POST Login Admin (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Devuelve token JWT', () => pm.expect(json.token).to.be.a('string').and.not.empty);",
+                  "pm.environment.set('token_admin', json.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\"\n}" },
+            "url": "{{base_url}}/api/login"
+          }
+        },
+        {
+          "name": "POST Login Docente (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.environment.set('token_docente', json.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{docente_email}}\",\n  \"password\": \"{{docente_password}}\"\n}" },
+            "url": "{{base_url}}/api/login"
+          }
+        },
+        {
+          "name": "POST Login Estudiante (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.environment.set('token_estudiante', json.token);",
+                  "const payload = JSON.parse(atob(json.token.split('.')[1]));",
+                  "pm.environment.set('estudiante_id', payload.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{estudiante_email}}\",\n  \"password\": \"{{estudiante_password}}\"\n}" },
+            "url": "{{base_url}}/api/login"
+          }
+        },
+        {
+          "name": "POST Login Credenciales Inválidas (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 401 Unauthorized', () => pm.response.to.have.status(401));",
+                  "pm.test('Mensaje de error presente', () => pm.expect(pm.response.json().error).to.exist);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"noexiste@uniempresarial.edu.co\",\n  \"password\": \"ClaveErronea999\"\n}" },
+            "url": "{{base_url}}/api/login"
+          }
+        },
+        {
+          "name": "POST Login Sin Campos (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{base_url}}/api/login"
+          }
+        },
+        {
+          "name": "POST Crear Usuario QA Temporal (201)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.environment.set('temp_email', 'qa_api_' + Date.now() + '@uniempresarial.edu.co');"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('Retorna userId numérico', () => pm.expect(json.userId).to.be.a('number'));",
+                  "pm.environment.set('created_user_id', json.userId);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_first_name\": \"QA\",\n  \"user_last_name\": \"Postman\",\n  \"user_email\": \"{{temp_email}}\",\n  \"user_mobile_phone\": \"3110009999\",\n  \"user_password\": \"Prueba2026*\",\n  \"user_role_id\": 3,\n  \"user_program_id\": {{program_id}},\n  \"user_status_id\": 1\n}"
+            },
+            "url": "{{base_url}}/api/users"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Seguridad y RBAC",
+      "item": [
+        {
+          "name": "GET Grupos Sin Token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 401 sin token', () => pm.response.to.have.status(401));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/grupos"
+          }
+        },
+        {
+          "name": "GET Grupos Con Token Inválido (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 403 token inválido', () => pm.response.to.have.status(403));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer token.falso.invalido" }],
+            "url": "{{base_url}}/api/grupos"
+          }
+        },
+        {
+          "name": "GET Usuarios Como Estudiante (403 Forbidden)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 403 bloquea rol Estudiante', () => pm.response.to.have.status(403));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_estudiante}}" }],
+            "url": "{{base_url}}/api/users"
+          }
+        },
+        {
+          "name": "POST Crear Grupo Como Estudiante (403 Forbidden)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 403 impide crear grupo a Estudiante', () => pm.response.to.have.status(403));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token_estudiante}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"access_code_group\": \"HACK-999\",\n  \"id_subjects\": 1,\n  \"id_promotion\": 1,\n  \"id_programs\": 1,\n  \"status_group\": 1\n}"
+            },
+            "url": "{{base_url}}/api/grupos"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Catálogos Base",
+      "item": [
+        {
+          "name": "GET Roles (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const roles = pm.response.json();",
+                  "pm.test('Al menos 3 roles configurados', () => pm.expect(roles.length).to.be.at.least(3));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": { "method": "GET", "url": "{{base_url}}/api/roles" }
+        },
+        {
+          "name": "GET Programas (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const list = pm.response.json();",
+                  "pm.test('Lista de programas no vacía', () => pm.expect(list.length).to.be.above(0));",
+                  "const firstId = list[0].id || list[0].id_programs || 1;",
+                  "pm.environment.set('program_id', firstId);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": { "method": "GET", "url": "{{base_url}}/api/programs" }
+        },
+        {
+          "name": "GET Materias (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const list = pm.response.json();",
+                  "pm.test('Lista de materias no vacía', () => pm.expect(list.length).to.be.above(0));",
+                  "const firstId = list[0].id || list[0].id_subjects || 1;",
+                  "pm.environment.set('subject_id', firstId);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": { "method": "GET", "url": "{{base_url}}/api/materias" }
+        }
+      ]
+    },
+    {
+      "name": "04. CRUD Promociones y Grupos",
+      "item": [
+        {
+          "name": "POST Crear Promoción (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.environment.set('promotion_id', json.promotionId);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name_promotion\": \"PROM-API-{{$timestamp}}\",\n  \"id_programs\": {{program_id}},\n  \"status_promotions\": 1\n}"
+            },
+            "url": "{{base_url}}/api/promociones"
+          }
+        },
+        {
+          "name": "GET Promoción por ID (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": { "method": "GET", "url": "{{base_url}}/api/promociones/id/{{promotion_id}}" }
+        },
+        {
+          "name": "POST Crear Grupo (201)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.environment.set('group_code', 'API-' + String(Date.now()).slice(-6));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.environment.set('group_id', json.groupId);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token_admin}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"access_code_group\": \"{{group_code}}\",\n  \"id_subjects\": {{subject_id}},\n  \"id_promotion\": {{promotion_id}},\n  \"id_programs\": {{program_id}},\n  \"status_group\": 1\n}"
+            },
+            "url": "{{base_url}}/api/grupos"
+          }
+        },
+        {
+          "name": "GET Grupo por ID (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Código coincide', () => pm.expect(pm.response.json().access_code_group).to.eql(pm.environment.get('group_code')));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_admin}}" }],
+            "url": "{{base_url}}/api/grupos/id/{{group_id}}"
+          }
+        },
+        {
+          "name": "PUT Actualizar Grupo (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token_admin}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"access_code_group\": \"{{group_code}}-U\"\n}"
+            },
+            "url": "{{base_url}}/api/grupos/actualizar/id/{{group_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05. Flujos Académicos (Inscripción, Sesión y Asistencia)",
+      "item": [
+        {
+          "name": "POST Inscribir Estudiante en Grupo (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token_estudiante}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"users\": {{estudiante_id}},\n  \"groups\": {{group_id}},\n  \"status\": 1\n}"
+            },
+            "url": "{{base_url}}/api/registrations"
+          }
+        },
+        {
+          "name": "POST Inscripción Duplicada (409 Conflict)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 409 rechaza inscripción duplicada', () => pm.response.to.have.status(409));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token_estudiante}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"users\": {{estudiante_id}},\n  \"groups\": {{group_id}},\n  \"status\": 1\n}"
+            },
+            "url": "{{base_url}}/api/registrations"
+          }
+        },
+        {
+          "name": "POST Crear Sesión como Docente (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.environment.set('session_id', json.sessionId);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token_docente}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-12-10\",\n  \"day\": 4,\n  \"id_group\": {{group_id}},\n  \"status\": 1\n}"
+            },
+            "url": "{{base_url}}/api/sesiones"
+          }
+        },
+        {
+          "name": "POST Registrar Asistencia como Docente (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.environment.set('attendance_id', json.attendanceId);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token_docente}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-12-10\",\n  \"user_id\": {{estudiante_id}},\n  \"session_id\": {{session_id}},\n  \"status\": 1\n}"
+            },
+            "url": "{{base_url}}/api/asistencias"
+          }
+        },
+        {
+          "name": "GET Asistencias del Estudiante (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Devuelve arreglo', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_estudiante}}" }],
+            "url": "{{base_url}}/api/asistencias/userid/{{estudiante_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06. Limpieza de Datos de Prueba",
+      "item": [
+        {
+          "name": "PUT Eliminar Asistencia QA (200)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200 OK', () => pm.response.to.have.status(200));"], "type": "text/javascript" } }],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_admin}}" }],
+            "url": "{{base_url}}/api/asistencias/eliminar/id/{{attendance_id}}"
+          }
+        },
+        {
+          "name": "PUT Eliminar Sesión QA (200)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200 OK', () => pm.response.to.have.status(200));"], "type": "text/javascript" } }],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_admin}}" }],
+            "url": "{{base_url}}/api/sesiones/eliminar/id/{{session_id}}"
+          }
+        },
+        {
+          "name": "DELETE Eliminar Grupo QA (200)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200 OK', () => pm.response.to.have.status(200));"], "type": "text/javascript" } }],
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_admin}}" }],
+            "url": "{{base_url}}/api/grupos/eliminar/id/{{group_id}}"
+          }
+        },
+        {
+          "name": "DELETE Eliminar Promoción QA (200)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200 OK', () => pm.response.to.have.status(200));"], "type": "text/javascript" } }],
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_admin}}" }],
+            "url": "{{base_url}}/api/promociones/eliminar/id/{{promotion_id}}"
+          }
+        },
+        {
+          "name": "POST Eliminar Usuario QA Temporal (200)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200 OK', () => pm.response.to.have.status(200));"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_admin}}" }],
+            "url": "{{base_url}}/api/deleteUser/id/{{created_user_id}}"
+          }
+        }
+      ]
+    }
+  ]
+}
