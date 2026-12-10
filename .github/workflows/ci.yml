@@ -148,25 +148,20 @@ jobs:
           cache-from: type=gha,scope=frontend
           cache-to: type=gha,mode=max,scope=frontend
 
+  
   deploy-frontend:
     name: Desplegar frontend
     needs: build-frontend
     runs-on: self-hosted
 
     steps:
-      - name: Diagnosticar Docker
-        shell: powershell
-        run: |
-          whoami
-          Get-Command docker
-          docker --version
-          docker compose version
-          docker-compose --version
+      - name: Descargar repositorio
+        uses: actions/checkout@v7
 
       - name: Actualizar contenedor frontend
         shell: powershell
         run: |
-          cd C:\asistencia-docker
           docker compose pull frontend
           docker compose up -d --no-deps frontend
+
 
