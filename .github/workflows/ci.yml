@@ -50,7 +50,7 @@ jobs:
 
   deploy-backend:
     needs: build-backend
-    runs-on: self-hosted
+    runs-on: [self-hosted, Windows, X64, alejopc]
     steps:
       - name: Actualizar contenedor backend
         run: |
