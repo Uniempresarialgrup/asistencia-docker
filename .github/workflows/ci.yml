@@ -49,29 +49,16 @@ jobs:
       #   run: docker push alejandroyei/node-asistencia:latest
 
 
+
   deploy-backend:
     needs: build-backend
     runs-on: [self-hosted, Windows, X64, alejopc]
     steps:
-      - name: Diagnosticar Docker
+      - name: Actualizar contenedor backend
         run: |
-          whoami
-          where.exe docker
-          docker --version
-          docker compose version
-          docker-compose --version
-          echo $env:PATH
-
-
-  # deploy-backend:
-  #   needs: build-backend
-  #   runs-on: [self-hosted, Windows, X64, alejopc]
-  #   steps:
-  #     - name: Actualizar contenedor backend
-  #       run: |
-  #         cd C:\asistencia-docker
-  #         docker compose pull backend
-  #         docker compose up -d backend
+          cd C:\asistencia-docker
+          docker-compose pull backend
+          docker-compose up -d backend
 
   build-frontend:
     name: Construir y publicar frontend
