@@ -40,7 +40,7 @@ services:
       - data
 
   frontend:
-    image: miguelangel10/angular-asistencia:latest
+    image: alejandroyei/angular-asistencia:latest
     build:
       context: ./frontend
       dockerfile: Dockerfile
