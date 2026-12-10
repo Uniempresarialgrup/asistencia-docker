@@ -41,8 +41,6 @@ jobs:
           tags: |
             alejandroyei/node-asistencia:latest 
             alejandroyei/node-asistencia:${{ github.sha }}
-          cache-from: type=gha,scope=backend
-          cache-to: type=gha,mode=max,scope=backend
 
       # - name: Construir imagen Docker
       #   run: docker build -t alejandroyei/node-asistencia:latest .
