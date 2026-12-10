@@ -5,3 +5,6 @@
 frontend/dist/
 frontend/.angular/
 backend/dist/
+test_selenium/venv/
+test_selenium/.pytest_cache/
+test_selenium/__pycache__/
