@@ -148,22 +148,30 @@ jobs:
           cache-from: type=gha,scope=frontend
           cache-to: type=gha,mode=max,scope=frontend
 
-  
   deploy-frontend:
-    - name: Diagnosticar Docker en GitHub Actions
-      shell: powershell
-      run: |
-        Write-Host "USUARIO"
-        whoam 
-        Write-Host "PERFIL"
-        Write-Host $env:USERPROFIL  
-        Write-Host "RUTA DE DOCKER"
-        where.exe docke 
-        Write-Host "COMPLEMENTO COMPOSE"
-        Test-Path "$env:USERPROFILE\.docker\cli-plugins\docker-compose.exe  
-        Write-Host "VERSION DOCKER"
-        docker --versio 
-        Write-Host "VERSION COMPOSE"
-        docker compose version
+    name: Desplegar frontend
+    needs: build-frontend
+    runs-on: self-hosted
 
+    steps:
+      - name: Diagnosticar Docker en GitHub Actions
+        shell: powershell
+        run: |
+          Write-Host "USUARIO"
+          whoami
+
+          Write-Host "PERFIL"
+          Write-Host $env:USERPROFILE
+
+          Write-Host "RUTA DE DOCKER"
+          where.exe docker
+
+          Write-Host "COMPLEMENTO COMPOSE"
+          Test-Path "$env:USERPROFILE\.docker\cli-plugins\docker-compose.exe"
+
+          Write-Host "VERSION DOCKER"
+          docker --version
+
+          Write-Host "VERSION COMPOSE"
+          docker compose version
 
