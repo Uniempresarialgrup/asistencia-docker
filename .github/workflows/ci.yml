@@ -110,9 +110,6 @@ jobs:
   #         cd C:\asistencia-docker
   #         docker compose pull frontend
   #         docker compose up -d --no-deps frontend
-
-
-jobs:
   build-frontend:
     name: Construir y publicar frontend
     runs-on: ubuntu-latest
